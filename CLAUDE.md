@@ -40,7 +40,7 @@ Repository root: `README.md` (the only user documentation, with the usage sample
 dotnet build src/CollectionExtensions.sln -c Release
 ```
 
-- Single target framework `net9.0` in both projects, no multi-targeting.
+- Single target framework `net10.0` in both projects, no multi-targeting.
 - All build properties live directly in the two `.csproj` files and are duplicated there. There is
   **no** `Directory.Build.props` in this repository.
 - `TreatWarningsAsErrors` is enabled in both projects, so every warning breaks the build, NuGet
