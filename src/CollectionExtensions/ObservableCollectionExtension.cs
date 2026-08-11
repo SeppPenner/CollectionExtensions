@@ -49,7 +49,8 @@ public static class ObservableCollectionExtension
     }
 
     /// <summary>
-    /// Updates a value.
+    /// Updates a value. If the value isn't in the collection, the collection is left unchanged and no
+    /// change notification is raised.
     /// </summary>
     /// <typeparam name="T">The type.</typeparam>
     /// <param name="collection">The collection.</param>
@@ -60,6 +61,12 @@ public static class ObservableCollectionExtension
         CheckObservableCollectionAndValueIsNull(collection, value);
         CheckValueIsNull(newValue);
         var index = collection.IndexOf(value);
+
+        if (index < 0)
+        {
+            return;
+        }
+
         collection[index] = newValue;
     }
 

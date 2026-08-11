@@ -52,8 +52,8 @@ namespace ExampleUsage
             PrintDictionaryToConsole(dictionary);
             dictionary.DeleteIfExistsValue("defg");
             PrintDictionaryToConsole(dictionary);
-            Print(dictionary.AreKeysEmpty());
-            Print(dictionary.AreValuesEmpty());
+            Print(dictionary.AreKeysNull());
+            Print(dictionary.AreValuesNull());
             var dict1 = new Dictionary<string, string>();
             var dict2 = dict1.Clone();
             dict2.Add("1", "1");
@@ -76,7 +76,7 @@ namespace ExampleUsage
             PrintObservableCollectionToConsole(observableCollection);
             observableCollection.DeleteIfExists("c");
             PrintObservableCollectionToConsole(observableCollection);
-            Print(observableCollection.AreValuesEmpty());
+            Print(observableCollection.AreValuesNull());
             var observableCollection1 = new ObservableCollection<string>();
             var observableCollection2 = observableCollection1.Clone();
             observableCollection2.Add("Abc");
@@ -99,7 +99,7 @@ namespace ExampleUsage
             PrintListToConsole(list);
             list.DeleteIfExists("c");
             PrintListToConsole(list);
-            Print(list.AreValuesEmpty());
+            Print(list.AreValuesNull());
             var list1 = new List<string>();
             var list2 = list1.Clone();
             list2.Add("Abc");
@@ -169,7 +169,7 @@ namespace ExampleUsage
 }
 ```
 
-An example project therefore can be found [here](https://github.com/SeppPenner/CollectionExtensions/blob/master/ExampleUsage/Program.cs).
+An example project therefore can be found [here](https://github.com/SeppPenner/CollectionExtensions/blob/master/src/ExampleUsage/Program.cs).
 
 Change history
 --------------

@@ -91,7 +91,8 @@ public static class DictionaryExtension
     }
 
     /// <summary>
-    /// Deletes a value if it exists.
+    /// Deletes a value if it exists. If the value is stored under more than one key, every one of
+    /// those entries is removed. If it isn't stored at all, the dictionary is left unchanged.
     /// </summary>
     /// <typeparam name="TKey">The key type.</typeparam>
     /// <typeparam name="TValue">The value type.</typeparam>
@@ -101,14 +102,7 @@ public static class DictionaryExtension
     {
         CheckDictionaryIsNull(dictionary);
 
-        if (!dictionary.ContainsValue(value))
-        {
-            return;
-        }
-
-        var key = dictionary.GetKeyFromValue(value);
-
-        if (key is not null)
+        foreach (var key in dictionary.GetKeysFromValue(value))
         {
             dictionary.Remove(key);
         }
@@ -141,64 +135,17 @@ public static class DictionaryExtension
     }
 
     /// <summary>
-    /// Gets the key for a value.
+    /// Gets all keys that carry the given value. The comparison is the one
+    /// <see cref="Dictionary{TKey,TValue}.ContainsValue"/> uses, so a <c>null</c> value is matched too.
     /// </summary>
     /// <typeparam name="TKey">The key type.</typeparam>
     /// <typeparam name="TValue">The value type.</typeparam>
     /// <param name="dictionary">The dictionary.</param>
     /// <param name="value">The value.</param>
-    /// <returns>The found key.</returns>
-    private static TKey? GetKeyFromValue<TKey, TValue>(this Dictionary<TKey, TValue> dictionary, TValue value) where TKey : notnull
+    /// <returns>A <see cref="List{T}"/> of the found keys, empty if the value isn't stored at all.</returns>
+    private static List<TKey> GetKeysFromValue<TKey, TValue>(this Dictionary<TKey, TValue> dictionary, TValue value) where TKey : notnull
     {
-        var keys = new List<TKey>();
-
-        foreach (var pair in dictionary)
-        {
-            AddToKeysList(keys, pair, value);
-        }
-
-        CheckCountGreaterZero(keys.Count, value);
-        return !keys.Any() ? default : keys.First();
-    }
-
-    /// <summary>
-    /// Adds keys to the list.
-    /// </summary>
-    /// <typeparam name="TKey">The key value type.</typeparam>
-    /// <typeparam name="TValue">The value value type.</typeparam>
-    /// <param name="keys">The keys.</param>
-    /// <param name="pair">The key value pair.</param>
-    /// <param name="value">The value.</param>
-    private static void AddToKeysList<TKey, TValue>(ICollection<TKey> keys, KeyValuePair<TKey, TValue> pair, TValue value)
-    {
-        if (pair.Value is null)
-        {
-            return;
-        }
-
-        if (pair.Value.Equals(value))
-        {
-            keys.Add(pair.Key);
-        }
-    }
-
-    /// <summary>
-    /// Checks whether the count is greater than zero.
-    /// </summary>
-    /// <typeparam name="TValue">The value value type.</typeparam>
-    /// <param name="count">The count.</param>
-    /// <param name="value">The value.</param>
-    private static void CheckCountGreaterZero<TValue>(int count, TValue value)
-    {
-        if (count <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(count));
-        }
-
-        if (count > 1)
-        {
-            throw new ArgumentException(nameof(value));
-        }
+        return dictionary.Where(pair => EqualityComparer<TValue>.Default.Equals(pair.Value, value)).Select(pair => pair.Key).ToList();
     }
 
     /// <summary>

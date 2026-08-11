@@ -43,7 +43,7 @@ public static class ListExtension
     }
 
     /// <summary>
-    /// Updates a value.
+    /// Updates a value. If the value isn't in the list, the list is left unchanged.
     /// </summary>
     /// <typeparam name="T">The type.</typeparam>
     /// <param name="list">The list.</param>
@@ -54,6 +54,12 @@ public static class ListExtension
         CheckListAndValueIsNull(list, value);
         CheckValueIsNull(newValue);
         var index = list.IndexOf(value);
+
+        if (index < 0)
+        {
+            return;
+        }
+
         list[index] = newValue;
     }
 
