@@ -9,11 +9,13 @@ beyond the base class library. The repository is **not** published as a NuGet pa
 `GeneratePackageOnBuild`, no push script, no installer. Consumers reference the built assembly or
 copy the classes.
 
-One solution `src/CollectionExtensions.sln` with exactly two projects:
+One solution `src/CollectionExtensions.sln` with exactly three projects:
 
 - `src/CollectionExtensions/CollectionExtensions.csproj`, `OutputType` `Library`, the actual code.
 - `src/ExampleUsage/ExampleUsage.csproj`, `OutputType` `WinExe`, a demo that calls every public
   method once and prints the result.
+- `src/CollectionExtensions.Tests/CollectionExtensions.Tests.csproj`, MSTest, added in version
+  1.0.8.0.
 
 Layout inside `src/CollectionExtensions`:
 
@@ -30,6 +32,17 @@ shape and put the guard in a private method next to the existing ones instead of
 
 `src/ExampleUsage` holds only `Program.cs`, its own `GlobalUsings.cs` and `Example.ico`.
 
+Layout inside `src/CollectionExtensions.Tests`, one test class per extension class:
+
+- `DictionaryExtensionTests.cs`, `ListExtensionTests.cs`, `ObservableCollectionExtensionTests.cs`.
+- `GlobalUsings.cs`: all usings of the test project.
+
+The tests build their data inline, there is no shared fixture and no file on disk. Three of them
+pin down the bugs fixed in 1.0.8.0 and name the old exception in their doc comment, so do not
+weaken them: `DeleteIfExistsValueRemovesEveryEntryCarryingTheValue`,
+`DeleteIfExistsValueRemovesTheEntryCarryingANullValue` and the two
+`UpdateValueWithAnUnknownValue...` tests.
+
 Repository root: `README.md` (the only user documentation, with the usage sample), `Changelog.md`,
 `License.txt` (MIT), `.gitattributes` and `.gitignore`. The `.editorconfig` sits one level down in
 `src`. There is no `Updating.md`, no `HowToUse.md` and no screenshots.
@@ -40,10 +53,14 @@ Repository root: `README.md` (the only user documentation, with the usage sample
 dotnet build src/CollectionExtensions.sln -c Release
 ```
 
-- Single target framework `net10.0` in both projects, no multi-targeting.
-- All build properties live directly in the two `.csproj` files and are duplicated there. There is
+```powershell
+dotnet test src/CollectionExtensions.sln -c Release
+```
+
+- Single target framework `net10.0` in all three projects, no multi-targeting.
+- All build properties live directly in the three `.csproj` files and are duplicated there. There is
   **no** `Directory.Build.props` in this repository.
-- `TreatWarningsAsErrors` is enabled in both projects, so every warning breaks the build, NuGet
+- `TreatWarningsAsErrors` is enabled in all three projects, so every warning breaks the build, NuGet
   warnings (`NU****`) from restore included. A clean build reports zero warnings, keep it that way.
 - `NU1803` (HTTP source usage during restore) is the one warning suppressed via `NoWarn`. Fix
   warnings instead of extending that list. `NuGetAudit` and `NuGetAuditMode=all` are on, so a
@@ -53,8 +70,13 @@ dotnet build src/CollectionExtensions.sln -c Release
 - Restore needs nuget.org. If a private feed is configured globally on the machine and answers 404
   for public packages, restore fails with `NU1301`. Then build with an explicit source:
   `dotnet build src/CollectionExtensions.sln --source https://api.nuget.org/v3/index.json`.
-- There are no tests in this repository. A behaviour change is verified by running `ExampleUsage`
-  from a console and reading its output. Never claim a run happened without running it.
+- Tests are MSTest, in the single test project `src/CollectionExtensions.Tests`, which follows the
+  same package set as the sibling repositories: `Microsoft.NET.Test.Sdk`, `MSTest.TestAdapter`,
+  `MSTest.TestFramework`, `coverlet.collector` and `GitVersion.MsBuild`. `dotnet test` runs 35
+  tests, they need no network, no fixture and touch no file, so a test run leaves the working tree
+  untouched. Never claim a test run happened without running it.
+- Beyond the tests, a behaviour change is verified by running `ExampleUsage` from a console and
+  reading its output.
 
 ## Code conventions
 
