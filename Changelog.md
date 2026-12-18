@@ -1,5 +1,6 @@
 # Change history
 
+* **Version 1.0.10.0 (2026-12-18)** : Updated the NuGet packages and added Net 11.0 as a target framework.
 * **Version 1.0.9.0 (2026-12-18)** : Updated the NuGet packages and added Net 11.0 as a target framework.
 * **Version 1.0.8.0 (2026-08-11)** : Updated nuget packages, moved to Net 10.0, added tests, fixed DeleteIfExistsValue and UpdateValue throwing on valid input.
 * **Version 1.0.7.0 (2025-01-07)** : Updated Nuget packages, added audit mode, moved to Net9.0.
